@@ -1,0 +1,91 @@
+/* Ryadom seasonal event — wisteria, ink, silver. Existing portrait tools stay in place. */
+.alek-portrait .countdown-home{position:absolute;z-index:4;left:12px;bottom:56px;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);min-height:48px;padding:7px 11px;border:1px solid #dbd0ebbb;border-radius:13px;background:linear-gradient(145deg,#d8cdebeb,#b0a2cadd);color:#33283f;text-align:left;box-shadow:0 6px 18px #100c1d55;backdrop-filter:blur(12px)}
+.alek-portrait .countdown-home[hidden],.app:not([data-room="living"]) .countdown-home{display:none!important}
+.countdown-home-mark{display:grid;place-items:center;width:26px;height:26px;flex:0 0 26px;border:1px solid #70618162;border-radius:50%;font:21px/1 Georgia,serif;color:#59486f;background:#f0e9f75c}
+.countdown-home strong{display:block;font:500 12px/1.18 Georgia,serif;letter-spacing:.01em}
+.countdown-home small{display:block;margin-top:3px;font:10px/1.25 system-ui,sans-serif;color:#524362}
+.countdown-home:focus-visible,.countdown-dialog :focus-visible{outline:2px solid #ddd0f3;outline-offset:3px}
+.countdown-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(660px,calc(100% - 24px));height:min(720px,76vh);height:min(720px,76svh);max-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 40px);max-height:calc(100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 40px);max-width:calc(100% - 24px);padding:0;border:1px solid #a99bb771;border-radius:24px;color:#f3eef7;background:radial-gradient(ellipse at 80% 0%,#383044 0%,transparent 55%),#1b1925;box-shadow:0 25px 90px #08060bc9;overflow:hidden;color-scheme:dark}
+.countdown-dialog::backdrop{background:#0b0912c9;backdrop-filter:blur(8px)}
+.countdown-dialog *{box-sizing:border-box}
+.countdown-dialog [hidden]{display:none!important}
+.countdown-shell{height:100%;min-height:0;display:flex;flex-direction:column}
+.countdown-header{display:flex;justify-content:space-between;align-items:center;flex:0 0 auto;gap:12px;padding:12px 16px;border-bottom:1px solid #bcb0ce31;color:#c5b7d9}
+.countdown-header>span{font:10px/1.5 system-ui,sans-serif;letter-spacing:.16em}
+.countdown-header #countdown-close{min-height:44px;min-width:44px;border:1px solid #b9a9ce51;border-radius:50%;background:#76648925;color:#eadff4;font:26px/1 Georgia,serif;padding:4px}
+.countdown-scroll{flex:1 1 auto;min-height:0;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:20px clamp(14px,4vw,26px) 24px;scrollbar-width:thin;scrollbar-color:#9f91b3 #201c2c}
+.countdown-heading{text-align:center;margin-bottom:22px}
+.countdown-heading h2{font:400 clamp(23px,6vw,34px)/1.25 Georgia,serif;color:#e4d6f4;margin:0;overflow-wrap:anywhere}
+.countdown-heading p{font:14px/1.6 system-ui,sans-serif;color:#bfb1d0;margin:8px 0 10px}
+#countdown-year{font-size:11px;letter-spacing:.08em;color:#b6a9c5}
+#countdown-progress{font-size:12px;color:#bfb1d1;margin:0 0 12px;text-align:right}
+.countdown-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.countdown-dialog .countdown-day{position:relative;min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:13px 8px;border:1px solid #b3a3cc65;border-radius:15px;background:linear-gradient(145deg,#393246,#21202d);color:#e4d9f2;cursor:pointer}
+.countdown-day-date{font-size:10px;color:#bfb4d1}
+.countdown-day-number{font:400 34px/1 Georgia,serif;color:#eee4fb;font-variant-numeric:tabular-nums}
+.countdown-day-label{font-size:12px;line-height:1.4}
+.countdown-day-status{max-width:100%;overflow-wrap:anywhere;font-size:10px;color:#c2b5d2;line-height:1.5}
+.countdown-dialog .countdown-day:disabled{border-style:dashed;background:#24212c;color:#a69eb1;opacity:.62;cursor:default}
+.countdown-dialog .countdown-day.is-opened{background:linear-gradient(145deg,#544865,#373040);border-color:#c7b5e397}
+.countdown-dialog .countdown-day.is-today{box-shadow:inset 0 0 0 1px #d7c7f1a0,0 0 18px #c6abf129}
+.countdown-dialog .countdown-day.is-special:not(:disabled){background:radial-gradient(ellipse at top,#635779,#2c283c 75%);border-color:#ddd0f3}
+.countdown-day.is-special .countdown-day-label{font-family:Georgia,serif}
+.countdown-dialog #countdown-back,.countdown-dialog .countdown-play-buttons button{background:#30293f;border:1px solid #a99abf75;color:#e6dcf3;border-radius:11px;min-height:44px;padding:9px 13px;font:inherit}
+.countdown-dialog #countdown-back{font-size:13px}
+#countdown-day-title{font-size:20px;font-weight:500;line-height:1.65;margin:22px 0 4px;overflow-wrap:anywhere}
+#countdown-day-theme{font:italic 17px/1.45 Georgia,serif;color:#bcacd7;margin:0 0 18px}
+.countdown-audio{padding:14px;background:#1b1825;border:1px solid #c8b8dd32;border-radius:14px;display:grid;gap:10px}
+.countdown-play-buttons{display:flex;gap:7px;flex-wrap:wrap}
+.countdown-dialog .countdown-play-buttons button{flex:1 1 auto;font-size:13px}
+.countdown-dialog button:disabled{opacity:.54;cursor:default}
+.countdown-seek{display:flex;align-items:center;gap:10px;color:#c9bdd7;font-size:11px;white-space:nowrap}
+#countdown-seek{flex:1;min-width:0;width:0;padding:0;accent-color:#cbb7e9}
+#countdown-time{font:12px/1.3 system-ui,sans-serif;color:#c9bdd7;font-variant-numeric:tabular-nums}
+#countdown-audio-status,#countdown-save-status{margin:0;color:#c5b7d8;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+#countdown-save-status:not(:empty){margin-bottom:12px;color:#f2cead}
+#countdown-audio-status:empty,#countdown-save-status:empty{display:none}
+#countdown-japanese,#countdown-original{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.95;color:#f0eaf4;margin:23px 0}
+#countdown-original{font-family:Georgia,serif;font-size:16px;color:#dcd1e8}
+#countdown-original-details summary{cursor:pointer;color:#c9bbd9;font-size:13px;padding:12px 0}
+@media(min-width:600px){.countdown-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:360px){.alek-portrait .countdown-home{left:9px;bottom:48px;padding:6px 9px}.countdown-day-status{font-size:9px}.countdown-scroll{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.countdown-dialog *{scroll-behavior:auto!important}}
+
+/* The final-day ribbon is CSS, not a placeholder photograph. */
+.countdown-gift{margin:26px 0 24px;padding:20px 12px;border:1px solid #c5b4dd5b;border-radius:17px;background:radial-gradient(ellipse at center,#51435d66,transparent 75%),#251f30;text-align:center}
+.countdown-gift-open{display:grid;justify-items:center;gap:9px;width:100%;min-height:130px;padding:12px;border:0;background:transparent;color:#ece0f6;cursor:pointer}
+.countdown-gift-open strong{font:400 22px/1.3 Georgia,serif}
+.countdown-gift-open small{font:13px/1.3 system-ui,sans-serif;color:#d7c7e7}
+.gift-box{position:relative;display:block;width:110px;height:98px;margin:0 auto 6px;filter:drop-shadow(0 10px 12px #0a071777)}
+.gift-box i{position:absolute;display:block}
+.gift-body{left:9px;right:9px;bottom:2px;height:65px;border-radius:5px;background:linear-gradient(90deg,transparent 43%,#dcd0f2 43% 57%,transparent 57%),linear-gradient(140deg,#a89abb,#655577);border:1px solid #cbbde0c0}
+.gift-lid{left:2px;right:2px;bottom:61px;height:19px;border-radius:4px;background:linear-gradient(90deg,transparent 44%,#e4daf7 44% 56%,transparent 56%),linear-gradient(140deg,#c7bad7,#8b789f);border:1px solid #e0d3eea8;z-index:2}
+.gift-bow{top:0;left:50%;width:6px;height:22px;background:#f1e8fb;border-radius:8px;transform:translateX(-50%);z-index:3}
+.gift-bow::before,.gift-bow::after{content:"";position:absolute;top:0;width:28px;height:14px;border:5px solid #ddd1f2;border-radius:50% 50% 35% 55%;transform-origin:100% 90%}
+.gift-bow::before{right:3px;transform:rotate(23deg)}
+.gift-bow::after{left:3px;transform:rotate(-23deg);transform-origin:0 90%}
+.countdown-gift-open:active .gift-box{transform:scale(.97)}
+.countdown-gift-reveal{display:grid;gap:10px;justify-items:center;min-height:50px}
+.countdown-gift-reveal.gift-unwrapped{animation:giftReveal .75s ease-out both}
+@keyframes giftReveal{from{opacity:0;transform:scale(.95) translateY(8px);filter:brightness(1.3)}to{opacity:1;transform:none;filter:none}}
+#countdown-gift-photo{width:100%;max-height:55vh;object-fit:contain;display:block;border-radius:10px;background:#231e2d}
+#countdown-gift-status{font-size:12px;color:#cfc1de;line-height:1.55;margin:0}
+#countdown-gift-status:empty{display:none}
+.countdown-reply{margin:26px 0 8px;display:grid;gap:10px;border-top:1px solid #b8a7d03c;padding-top:20px}
+.countdown-reply label{font:400 18px/1.25 Georgia,serif;color:#ded1ed}
+.countdown-reply label small{display:block;font:11px/1.6 system-ui,sans-serif;color:#bfb0d1;margin-top:4px}
+.countdown-reply textarea{width:100%;min-height:96px;max-height:45vh;resize:vertical;padding:12px;border:1px solid #a99abf75;border-radius:12px;background:#201c2a;color:#f4edf8;font:16px/1.65 system-ui,sans-serif}
+.countdown-reply button{justify-self:end;min-height:44px;border:1px solid #af9ec87f;border-radius:11px;background:#393047;color:#f0e6fa;padding:10px 16px;font-size:13px}
+#countdown-reply-status{font-size:12px;color:#c6b7d9;line-height:1.6;margin:0}
+#countdown-reply-status:empty{display:none}
+@media(prefers-reduced-motion:reduce){.countdown-gift-reveal.gift-unwrapped{animation:none}}
+
+/* Lift the lid and bow, then reveal the saved picture. */
+.countdown-gift-open.is-unwrapping:disabled{opacity:1}
+.countdown-gift-open.is-unwrapping .gift-lid{animation:giftLid .42s ease-in-out both}
+.countdown-gift-open.is-unwrapping .gift-bow{animation:giftBow .42s ease-in-out both}
+.countdown-gift-open.is-unwrapping .gift-body{animation:giftBody .42s ease-in-out both}
+@keyframes giftLid{to{transform:translateY(-32px) rotate(-12deg);opacity:0}}
+@keyframes giftBow{to{transform:translate(-50%,-38px) rotate(-12deg);opacity:0}}
+@keyframes giftBody{to{filter:brightness(1.35);opacity:.15}}
+@media(prefers-reduced-motion:reduce){.countdown-gift-open.is-unwrapping .gift-box i{animation:none}}

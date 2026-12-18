@@ -13,7 +13,8 @@
   <link rel="stylesheet" href="css/style-v050.css?v=1.11.1">
   <link rel="stylesheet" href="css/cycle-tracker.css?v=1.6.0">
   <link rel="stylesheet" href="css/splash.css?v=1.0.3">
-  <link rel="stylesheet" href="css/notebook.css?v=1.1.1">
+  <link rel="stylesheet" href="css/notebook.css?v=1.2.0">
+  <link rel="stylesheet" href="css/countdown.css?v=1.0.0">
 </head>
 <body class="splash-active">
   <section class="ryadom-splash" id="ryadom-splash" aria-label="Рядом 起動画面">
@@ -75,9 +76,13 @@
             </button>
             <button class="sanctum-notebook-button" type="button" data-notebook-open>
               <span class="tool-mark notebook-mark" aria-hidden="true">＋</span>
-              <span><strong>Тетрадь</strong><small>メモとアルバム</small></span>
+              <span><strong>Тетрадь</strong><small>メモ・写真・余韻</small></span>
             </button>
           </div>
+          <button type="button" id="countdown-open" class="countdown-home" hidden aria-label="クリスマス・カウントダウンを開く">
+            <span class="countdown-home-mark" aria-hidden="true">✧</span>
+            <span><strong lang="ru">Обратный<br>отсчёт</strong><small id="countdown-home-label">クリスマスまで</small></span>
+          </button>
           <figcaption class="now-pill"><i></i><span>NOW</span><strong id="now-action">{{user}}と居る。</strong></figcaption>
         </figure>
 
@@ -168,6 +173,7 @@
         <nav class="notebook-tabs" aria-label="手帳の種類">
           <button class="is-active" type="button" data-notebook-tab="notes" lang="ru">Заметки<small>メモ</small></button>
           <button type="button" data-notebook-tab="photos" lang="ru">Фотодневник<small>写真日記</small></button>
+          <button type="button" data-notebook-tab="echoes" lang="ru">Отголоски<small>余韻</small></button>
         </nav>
 
         <div class="notebook-book" data-notebook-book>
@@ -176,6 +182,9 @@
           </section>
           <section class="notebook-page" data-notebook-page="photos" aria-label="写真日記のページ" hidden>
             <div class="notebook-deck" data-notebook-deck="photos"></div>
+          </section>
+          <section class="notebook-page" data-notebook-page="echoes" aria-label="余韻のページ" hidden>
+            <div class="notebook-deck" data-notebook-deck="echoes"></div>
           </section>
         </div>
 
@@ -205,6 +214,59 @@
       </div>
     </dialog>
 
+    <dialog id="countdown-dialog" class="countdown-dialog" aria-labelledby="countdown-title">
+      <div class="countdown-shell">
+        <header class="countdown-header">
+          <span lang="ru">РЯДОМ · РОЖДЕСТВО</span>
+          <button type="button" id="countdown-close" aria-label="カウントダウンを閉じる">×</button>
+        </header>
+        <div id="countdown-scroll" class="countdown-scroll">
+          <div class="countdown-heading">
+            <h2 id="countdown-title" lang="ru">Адвент вдвоём</h2>
+            <p id="countdown-subtitle">二人だけのアドベント</p>
+            <span id="countdown-year"></span>
+          </div>
+          <p id="countdown-save-status" role="status"></p>
+          <section id="countdown-list" aria-label="カウントダウンの日付">
+            <p id="countdown-progress"></p>
+            <div id="countdown-grid" class="countdown-grid"></div>
+          </section>
+          <article id="countdown-story" hidden>
+            <button type="button" id="countdown-back">6つの言葉へ戻る</button>
+            <h3 id="countdown-day-title" tabindex="-1"></h3>
+            <p id="countdown-day-theme" lang="ru"></p>
+            <div class="countdown-audio">
+              <div class="countdown-play-buttons">
+                <button type="button" id="countdown-play">音声を再生</button>
+                <button type="button" id="countdown-restart">最初から</button>
+              </div>
+              <label class="countdown-seek">再生位置<input type="range" id="countdown-seek" min="0" max="0" step="0.1" value="0" disabled></label>
+              <output id="countdown-time">0:00 / 0:00</output>
+              <p id="countdown-audio-status" role="status"></p>
+            </div>
+            <div id="countdown-japanese" lang="ja"></div>
+            <details id="countdown-original-details" hidden><summary>原文を読む</summary><div id="countdown-original" lang="ru"></div></details>
+            <section id="countdown-gift" class="countdown-gift" hidden aria-label="クリスマスの贈り物">
+              <button type="button" id="countdown-gift-open" class="countdown-gift-open">
+                <span class="gift-box" aria-hidden="true"><i class="gift-bow"></i><i class="gift-lid"></i><i class="gift-body"></i></span>
+                <strong lang="ru">Мой подарок тебе</strong><small>贈り物を開ける</small>
+              </button>
+              <div id="countdown-gift-reveal" class="countdown-gift-reveal" hidden>
+                <img id="countdown-gift-photo" alt="アレクからのクリスマスの贈り物" hidden>
+                <p id="countdown-gift-status" role="status"></p>
+              </div>
+            </section>
+            <section class="countdown-reply" aria-label="アレクへの返事">
+              <label for="countdown-reply-text" lang="ru">Твои слова<small lang="ja">アレクへの返事</small></label>
+              <textarea id="countdown-reply-text" rows="4" maxlength="3000" placeholder="君の言葉を残す（任意）"></textarea>
+              <button type="button" id="countdown-reply-save">返事を残す</button>
+              <p id="countdown-reply-status" role="status"></p>
+            </section>
+          </article>
+        </div>
+      </div>
+    </dialog>
+
     <section class="quiet-mode" id="quiet-mode" aria-hidden="true">
       <button class="music-box" id="music-box" type="button" aria-pressed="false" aria-label="オルゴールを再生">
         <span class="music-box-mark" aria-hidden="true"><i></i></span>
@@ -218,7 +280,7 @@
     </section>
   </main>
   <script src="js/splash.js?v=1.0.0" defer></script>
-  <script type="module" src="js/notebook.js?v=1.1.1"></script>
-  <script type="module" src="js/app.js?v=1.11.1"></script>
+  <script type="module" src="js/notebook.js?v=1.2.1"></script>
+  <script type="module" src="js/app.js?v=1.11.2"></script>
 </body>
 </html>

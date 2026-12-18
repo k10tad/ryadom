@@ -77,6 +77,7 @@ let pendingMedication = null;
 let currentLineAudio = null;
 let activeVoice = null;
 let voiceRequestVersion = 0;
+let eventVoiceActive = false;
 let normalPortrait = null;
 let bedtimeActive = false;
 let bedtimeSpeechTimer = null;
@@ -210,11 +211,20 @@ function stopActiveVoice() {
     activeVoice.currentTime = 0;
     activeVoice = null;
   }
-  ambientAudio.setVoiceActive(false);
+  ambientAudio.setVoiceActive(eventVoiceActive);
 }
 
+window.addEventListener('ryadom:event-voice', event => {
+  eventVoiceActive = Boolean(event.detail?.active);
+  if (eventVoiceActive) {
+    stopActiveVoice();
+    try { window.speechSynthesis?.cancel(); } catch {}
+  }
+  ambientAudio.setVoiceActive(eventVoiceActive);
+});
+
 function playVoice(source, useFallback = false) {
-  if (!source) return;
+  if (!source || eventVoiceActive || document.getElementById('countdown-dialog')?.open) return;
   stopActiveVoice();
   const requestVersion = voiceRequestVersion;
   const sources = [source];
@@ -237,8 +247,8 @@ function playVoice(source, useFallback = false) {
     utterance.rate = .9;
     utterance.pitch = .8;
     utterance.volume = 1;
-    utterance.addEventListener('end', () => ambientAudio.setVoiceActive(false), { once: true });
-    utterance.addEventListener('error', () => ambientAudio.setVoiceActive(false), { once: true });
+    utterance.addEventListener('end', () => ambientAudio.setVoiceActive(eventVoiceActive), { once: true });
+    utterance.addEventListener('error', () => ambientAudio.setVoiceActive(eventVoiceActive), { once: true });
     speechSynthesis.speak(utterance);
   };
   function startAudio() {
@@ -250,7 +260,7 @@ function playVoice(source, useFallback = false) {
     const restoreSound = () => {
       if (activeVoice === audio) {
         activeVoice = null;
-        ambientAudio.setVoiceActive(false);
+        ambientAudio.setVoiceActive(eventVoiceActive);
       }
     };
     audio.addEventListener('ended', restoreSound, { once: true });

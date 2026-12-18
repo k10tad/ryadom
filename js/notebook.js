@@ -1,4 +1,5 @@
 import { personalizeText } from './personalization.js?v=1.9.6';
+import { renderEventArchive } from './countdown.js?v=1.0.1';
 
 const DB_NAME = 'ryadom-notebook';
 const DB_VERSION = 1;
@@ -244,7 +245,7 @@ function entryPage(entry) {
   return article;
 }
 
-function render() {
+function render({ animateEchoes = false } = {}) {
   clearObjectUrls();
   for (const type of ['notes', 'photos']) {
     const deck = dialog.querySelector(`[data-notebook-deck="${type}"]`);
@@ -253,6 +254,12 @@ function render() {
     deck.append(list.length ? entryPage(list[pageIndex[type]]) : emptyPage(type));
   }
 
+  const echoes = activeTab === 'echoes';
+  dialog.querySelector('.notebook-footer').hidden = echoes;
+  if (echoes) {
+    renderEventArchive(dialog.querySelector('[data-notebook-deck="echoes"]'),animateEchoes);
+    return;
+  }
   const list = entries[activeTab];
   count.value = `${list.length ? pageIndex[activeTab] + 1 : 0} / ${list.length}`;
   count.textContent = count.value;
@@ -260,7 +267,7 @@ function render() {
   nextButton.disabled = !list.length || pageIndex[activeTab] >= list.length - 1;
 }
 
-async function refresh(focusId = '') {
+async function refresh(focusId = '', options = {}) {
   await loadEntries();
   if (focusId) {
     for (const type of ['notes', 'photos']) {
@@ -268,11 +275,11 @@ async function refresh(focusId = '') {
       if (found >= 0) pageIndex[type] = found;
     }
   }
-  render();
+  render(options);
 }
 
 function setTab(type) {
-  if (!['notes', 'photos'].includes(type)) return;
+  if (!['notes', 'photos', 'echoes'].includes(type)) return;
   activeTab = type;
   dialog.querySelectorAll('[data-notebook-tab]').forEach(button => {
     button.classList.toggle('is-active', button.dataset.notebookTab === type);
@@ -282,18 +289,20 @@ function setTab(type) {
     page.hidden = !active;
     page.classList.toggle('is-active', active);
   });
-  render();
+  render({animateEchoes: type === 'echoes'});
 }
 
 function turnPage(direction) {
-  const list = entries[activeTab];
-  const target = pageIndex[activeTab] + direction;
+  if (activeTab === 'echoes') return;
+  const type = activeTab;
+  const list = entries[type];
+  const target = pageIndex[type] + direction;
   if (target < 0 || target >= list.length) return;
   const current = dialog.querySelector(`[data-notebook-deck="${activeTab}"] .notebook-entry`);
   current?.classList.add(direction > 0 ? 'is-turning-next' : 'is-turning-prev');
   window.setTimeout(() => {
-    pageIndex[activeTab] = target;
-    render();
+    pageIndex[type] = target;
+    if (activeTab === type) render();
   }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
 }
 
@@ -316,6 +325,7 @@ function showStoredPhoto(photo) {
 }
 
 function openComposer(entry = null) {
+  if (activeTab === 'echoes' && !entry) return;
   form.reset();
   clearPreview();
   editingId = entry?.id || '';
@@ -420,7 +430,7 @@ async function saveEntry(event) {
 
 document.addEventListener('click', async event => {
   if (event.target.closest('[data-notebook-open]')) {
-    await refresh();
+    await refresh('', {animateEchoes: activeTab === 'echoes'});
     if (!dialog.open) dialog.showModal();
     return;
   }
@@ -459,4 +469,13 @@ dialog.addEventListener('click', event => { if (event.target === dialog) dialog.
 dialog.addEventListener('close', closeComposer);
 window.addEventListener('ryadom:room-change', event => {
   if (event.detail?.room !== 'sanctum' && dialog.open) dialog.close();
+});
+
+window.addEventListener('ryadom:event-record-change', () => {
+  if (dialog.open && activeTab === 'echoes' && !document.querySelector('#countdown-dialog')?.open) {
+    const deck = dialog.querySelector('[data-notebook-deck="echoes"]');
+    const key = document.activeElement?.dataset?.echoesRecord;
+    renderEventArchive(deck);
+    if (key) [...deck.querySelectorAll('[data-echoes-record]')].find(el=>el.dataset.echoesRecord===key)?.focus({preventScroll:true});
+  }
 });

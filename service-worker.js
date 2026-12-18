@@ -1,16 +1,20 @@
-const VERSION = 'ryadom-v1.11.5-notebook-button';
+const VERSION = 'ryadom-v1.11.7-adopted-countdown-subtitles';
 const APP_SHELL = [
   './',
   './index.html',
   './css/style.css?v=1.11.1',
   './css/cycle-tracker.css?v=1.6.0',
   './css/style-v050.css?v=1.11.1',
-  './css/notebook.css?v=1.1.1',
+  './css/notebook.css?v=1.2.0',
+  './css/countdown.css?v=1.0.0',
   './css/splash.css?v=1.0.3',
   './manifest.webmanifest',
   './js/splash.js?v=1.0.0',
-  './js/app.js?v=1.11.1',
-  './js/notebook.js?v=1.1.1',
+  './js/app.js?v=1.11.2',
+  './js/notebook.js?v=1.2.1',
+  './js/countdown.js?v=1.0.1',
+  './js/countdown-data.js?v=1.0.1',
+  './js/event-records.js?v=1.0.1',
   './js/config.js?v=1.9.6',
   './js/personalization.js?v=1.9.6',
   './js/ambient-audio.js?v=1.10.4',
@@ -140,7 +144,7 @@ async function networkFirst(request) {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
-  if (event.request.mode === 'navigate' || isCodeRequest(event.request) || isKnowledgeRequest(event.request) || isVoiceRequest(event.request)) {
+  if (event.request.mode === 'navigate' || isCodeRequest(event.request) || isKnowledgeRequest(event.request) || isVoiceRequest(event.request) || new URL(event.request.url).pathname.includes('/assets/events/')) {
     event.respondWith(networkFirst(event.request));
     return;
   }
