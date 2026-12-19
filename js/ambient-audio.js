@@ -52,6 +52,20 @@ export class AmbientAudio {
     this.ambientActive = false;
     this.musicActive = false;
     this.isPriming = false;
+    // イベント音声は通常のダッキングと別管理。メディア自体を停止し、
+    // iOSでも音量設定に依存せず、重複再生を防ぐ。
+    this.eventVoiceSuspended = false;
+    this.eventAmbientPending = false;
+    this.eventAmbientPaused = false;
+    this.eventMusicPending = false;
+    this.eventMusicPaused = false;
+    this.ambientRun = 0;
+    this.ambientPlayRequest = 0;
+    this.musicPlayRequest = 0;
+    this.ambientCutoffTimer = null;
+    this.ambientCutoffRemaining = 0;
+    this.ambientCutoffStarted = 0;
+    this.ambientFinish = null;
 
     // Haven / Senda と同様、以後の再生で生成し直さない専用プレイヤー。
     this.ambient = this.createPlayer();
@@ -62,6 +76,12 @@ export class AmbientAudio {
     const audio = new Audio();
     audio.preload = 'auto';
     audio.playsInline = true;
+    // MediaSession/OSや遅延したplayイベントからの再開も止める。
+    const silenceDuringEvent = () => {
+      if (this.eventVoiceSuspended && !audio.paused) audio.pause();
+    };
+    audio.addEventListener('play', silenceDuringEvent);
+    audio.addEventListener('playing', silenceDuringEvent);
     return audio;
   }
 
@@ -70,6 +90,11 @@ export class AmbientAudio {
     this.unlocked = true;
     this.isPriming = true;
     this.configureBackgroundPlayback();
+    if (this.eventVoiceSuspended) {
+      this.isPriming = false;
+      this.eventAmbientPending = Boolean(SCENES[this.scene]?.length);
+      return;
+    }
     this.primePlayer(this.ambient, 'sound/paper.mp3').finally(() => {
       this.isPriming = false;
       if (this.musicEnabled) this.playNextTrack();
@@ -137,14 +162,27 @@ export class AmbientAudio {
 
   scheduleAmbient(delay = 1800) {
     clearTimeout(this.ambientTimer);
-    if (!this.unlocked || document.hidden || !SCENES[this.scene]?.length) return;
+    this.ambientTimer = null;
+    if (!this.unlocked || !SCENES[this.scene]?.length) return;
+    if (this.eventVoiceSuspended || this.eventAmbientPaused) {
+      this.eventAmbientPending = true;
+      return;
+    }
+    if (document.hidden) return;
     this.ambientTimer = setTimeout(() => this.playAmbient(), delay);
   }
 
   playAmbient() {
-    if (this.isPriming) return;
     clearTimeout(this.ambientTimer);
     this.ambientTimer = null;
+    if (this.eventVoiceSuspended || this.eventAmbientPaused) {
+      this.eventAmbientPending = Boolean(this.unlocked && SCENES[this.scene]?.length);
+      return;
+    }
+    if (this.isPriming || document.hidden) return;
+    this.eventAmbientPending = false;
+    this.clearAmbientCutoff();
+    const run = ++this.ambientRun;
     const choices = SCENES[this.scene] || SCENES.home;
     if (!choices.length) return;
     let choiceIndex = Math.floor(Math.random() * choices.length);
@@ -169,8 +207,11 @@ export class AmbientAudio {
 
     let finished = false;
     const finish = () => {
-      if (finished) return;
+      if (finished || run !== this.ambientRun) return;
       finished = true;
+      this.clearAmbientCutoff();
+      this.ambientFinish = null;
+      this.eventAmbientPaused = false;
       if (this.ambient === audio) this.ambientActive = false;
       if (!choice.once && this.unlocked && !document.hidden && this.scene === sceneAtStart && this.sceneVersion === versionAtStart) {
         const delay = sceneAtStart === 'asleep' ? between(28000, 58000) : between(13000, 36000);
@@ -179,10 +220,11 @@ export class AmbientAudio {
     };
     if (!choice.loop) audio.onended = finish;
     audio.onerror = finish;
-    audio.play().catch(() => {
+    this.ambientFinish = () => {
       if (choice.once) this.playedOnce.delete(onceKey);
       finish();
-    });
+    };
+    this.playAmbientMedia();
     if (choice.loop) {
       const titles = {
         violin: 'ヴァイオリン',
@@ -194,16 +236,52 @@ export class AmbientAudio {
       this.updateMediaSession(titles[this.scene] || 'Рядом');
     }
     if (!choice.loop && !choice.fullTrack) {
-      setTimeout(() => {
-        if (!this.ambientActive || this.ambient !== audio) return;
-        audio.pause();
-        audio.currentTime = 0;
-        finish();
-      }, 10000);
+      this.ambientCutoffRemaining = 10000;
+      this.startAmbientCutoff();
     }
   }
 
+  playAmbientMedia() {
+    const request = ++this.ambientPlayRequest;
+    const finish = this.ambientFinish;
+    this.ambient.play().catch(() => {
+      if (request === this.ambientPlayRequest && !this.eventVoiceSuspended) finish?.();
+    });
+  }
+
+  clearAmbientCutoff() {
+    clearTimeout(this.ambientCutoffTimer);
+    this.ambientCutoffTimer = null;
+    this.ambientCutoffRemaining = 0;
+  }
+
+  pauseAmbientCutoff() {
+    if (this.ambientCutoffTimer === null) return;
+    clearTimeout(this.ambientCutoffTimer);
+    this.ambientCutoffTimer = null;
+    this.ambientCutoffRemaining = Math.max(1, this.ambientCutoffRemaining - (Date.now() - this.ambientCutoffStarted));
+  }
+
+  startAmbientCutoff() {
+    if (!this.ambientCutoffRemaining || this.eventVoiceSuspended) return;
+    this.ambientCutoffStarted = Date.now();
+    const run = this.ambientRun;
+    this.ambientCutoffTimer = setTimeout(() => {
+      this.ambientCutoffTimer = null;
+      if (run !== this.ambientRun || !this.ambientActive || this.eventVoiceSuspended) return;
+      this.ambient.pause();
+      this.ambient.currentTime = 0;
+      this.ambientFinish?.();
+    }, this.ambientCutoffRemaining);
+  }
+
   stopAmbient() {
+    ++this.ambientRun;
+    ++this.ambientPlayRequest;
+    this.clearAmbientCutoff();
+    this.ambientFinish = null;
+    this.eventAmbientPending = false;
+    this.eventAmbientPaused = false;
     clearTimeout(this.ambientTimer);
     this.ambientTimer = null;
     this.ambient.pause();
@@ -231,7 +309,13 @@ export class AmbientAudio {
 
   playNextTrack() {
     clearTimeout(this.musicTimer);
+    this.musicTimer = null;
     if (!this.musicEnabled || this.isPriming) return;
+    if (this.eventVoiceSuspended || this.eventMusicPaused) {
+      this.eventMusicPending = true;
+      return;
+    }
+    this.eventMusicPending = false;
     const index = this.nextTrackIndex();
     const track = TRACKS[index];
     this.lastTrack = index;
@@ -247,9 +331,19 @@ export class AmbientAudio {
     this.updateMediaSession(`オルゴール · ${track.title}`);
     audio.onerror = () => {
       this.musicActive = false;
-      if (this.musicEnabled) this.musicTimer = setTimeout(() => this.playNextTrack(), 2000);
+      this.eventMusicPaused = false;
+      if (this.musicEnabled) {
+        if (this.eventVoiceSuspended) this.eventMusicPending = true;
+        else this.musicTimer = setTimeout(() => this.playNextTrack(), 2000);
+      }
     };
-    audio.play().catch(() => {
+    this.playMusicMedia();
+  }
+
+  playMusicMedia() {
+    const request = ++this.musicPlayRequest;
+    this.music.play().catch(() => {
+      if (request !== this.musicPlayRequest || this.eventVoiceSuspended) return;
       this.musicActive = false;
       this.musicEnabled = false;
       this.onTrackChange('', false);
@@ -258,6 +352,9 @@ export class AmbientAudio {
   }
 
   stopMusic() {
+    ++this.musicPlayRequest;
+    this.eventMusicPaused = false;
+    this.eventMusicPending = false;
     this.musicEnabled = false;
     clearTimeout(this.musicTimer);
     this.musicTimer = null;
@@ -276,9 +373,57 @@ export class AmbientAudio {
     if (this.ambientActive) this.ambient.volume = this.ambient._ryadomBaseVolume * (this.voiceActive ? .35 : 1);
   }
 
+  suspendForEventVoice(active) {
+    const next = Boolean(active);
+    if (this.eventVoiceSuspended === next) return;
+    this.eventVoiceSuspended = next;
+    if (next) {
+      this.eventAmbientPending ||= this.ambientTimer !== null;
+      this.eventMusicPending ||= this.musicTimer !== null;
+      this.eventAmbientPaused ||= this.ambientActive && !this.ambient.ended;
+      this.eventMusicPaused ||= this.musicEnabled && this.musicActive && !this.music.ended;
+      clearTimeout(this.ambientTimer);
+      clearTimeout(this.musicTimer);
+      this.ambientTimer = null;
+      this.musicTimer = null;
+      this.pauseAmbientCutoff();
+      // In-flight play() AbortError must not alter the saved playback state.
+      ++this.ambientPlayRequest;
+      ++this.musicPlayRequest;
+      this.ambient.pause();
+      this.music.pause();
+      return;
+    }
+    this.resumeEventSounds();
+  }
+
+  resumeEventSounds() {
+    if (this.eventVoiceSuspended || this.isPriming || document.hidden || !this.unlocked) return;
+    if (this.eventAmbientPaused) {
+      this.eventAmbientPaused = false;
+      this.eventAmbientPending = false;
+      if (this.ambientActive) {
+        this.playAmbientMedia();
+        this.startAmbientCutoff();
+      }
+    } else if (this.eventAmbientPending) {
+      this.eventAmbientPending = false;
+      this.scheduleAmbient(200);
+    }
+    if (this.eventMusicPaused) {
+      this.eventMusicPaused = false;
+      this.eventMusicPending = false;
+      if (this.musicEnabled && this.musicActive) this.playMusicMedia();
+    } else if (this.eventMusicPending) {
+      this.eventMusicPending = false;
+      if (this.musicEnabled) this.playNextTrack();
+    }
+  }
+
   resume() {
-    if (!this.unlocked) return;
-    if (!this.ambientActive && SCENES[this.scene]?.length) this.scheduleAmbient(between(1800, 4200));
-    if (this.musicEnabled && this.musicActive && this.music.paused) this.music.play().catch(() => {});
+    if (!this.unlocked || this.eventVoiceSuspended) return;
+    this.resumeEventSounds();
+    if (!this.ambientActive && !this.ambientTimer && SCENES[this.scene]?.length) this.scheduleAmbient(between(1800, 4200));
+    if (this.musicEnabled && this.musicActive && this.music.paused) this.playMusicMedia();
   }
 }

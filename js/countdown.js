@@ -169,14 +169,18 @@ function createPlayer(day) {
   for (const event of ['loadedmetadata','durationchange','timeupdate','seeked','play','pause','ended']) {
     audio.addEventListener(event,() => {
       if (player !== audio) return;
+      if (event === 'play' && !audio.paused) {
+        if (!dialog.open || document.hidden) { audio.pause(); return; }
+        setDucking(true);
+      }
       syncPlayer();
-      if (event === 'ended') { setDucking(false); status('再生終了'); }
-      else if (event === 'pause' && !audio.ended) { setDucking(false); if (audio.currentTime > 0) status('一時停止'); }
+      if (event === 'ended' && audio.ended) { setDucking(false); status('再生終了'); }
+      else if (event === 'pause' && audio.paused && !audio.ended) { setDucking(false); if (audio.currentTime > 0) status('一時停止'); }
     });
   }
   audio.addEventListener('error', () => {
     if (player !== audio) return;
-    setDucking(false); status('音声が未追加、または読み込めません。'); syncPlayer();
+    audio.pause(); setDucking(false); status('音声が未追加、または読み込めません。'); syncPlayer();
   });
   return audio;
 }
