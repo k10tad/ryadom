@@ -18,6 +18,10 @@ let lastDate = '';
 function refreshHome() {
   const now = new Date(), active = homeEvent();
   button.hidden = !active;
+  if (active) {
+    const today = active.days.find(d => d.month === now.getMonth()+1 && d.day === now.getDate());
+    $('countdown-home-label').textContent = today?.label || active.subtitle;
+  }
   const date = now.toDateString();
   if (date !== lastDate) {
     lastDate = date;
