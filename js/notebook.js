@@ -1,5 +1,5 @@
 import { personalizeText } from './personalization.js?v=1.9.6';
-import { renderEventArchive } from './countdown.js?v=1.0.2';
+import { renderEventArchive } from './countdown.js?v=1.0.3';
 
 const DB_NAME = 'ryadom-notebook';
 const DB_VERSION = 1;
