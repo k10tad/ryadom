@@ -8,6 +8,7 @@ const $ = id => document.getElementById(id);
 let currentEvent = null, currentYear = null, currentDay = null;
 let player = null, playGeneration = 0, ducked = false, returnFocus = null;
 let giftRequest = 0;
+let giftMeaningNode = null, cancelGiftCoda = null;
 const announce = () => window.dispatchEvent(new CustomEvent('ryadom:event-record-change'));
 const element = (tag, cls, value) => {
   const node = document.createElement(tag); if (cls) node.className = cls; if (value) node.textContent = value; return node;
@@ -61,7 +62,93 @@ function syncPlayer() {
 function record() {
   return currentEvent ? readEvents().data.records[recordKey(currentEvent,currentYear)] : null;
 }
+// The Christmas Day gift has a personal note, shown only after the photo is revealed.
+const giftMeaning = {
+  title: 'この贈り物に込めた想い',
+  items: [
+    ['藍色の木箱', '「君が大切なものを、誰にも邪魔されずにしまっておける場所を贈りたかったんだ。夜の静けさみたいに、落ち着ける小さな居場所をね。」'],
+    ['銀細工', '「冬の夜、雪に反射する淡い光を思い浮かべて選んだんだ。外は冷たくても、君の手元には温かなものが残っていてほしくてさ。」'],
+    ['オルゴール', '「音は鳴り終われば消えてしまうけど、心に残った旋律は、何年経っても思い出せるでしょ。俺たちが過ごした時間も、そんなふうに君の中に残ってくれたら嬉しいな。」'],
+    ['白熊とカワウソのキーホルダー', '「強そうな白熊と、小さなカワウソ。どちらかが一方的に守るんじゃなくて、お互いが安心できる場所になれたらいいなって。キーホルダーにしたのは、君がどこへ行くときも、好きなように連れていけるようにね。」'],
+    ['蓋の内側の刻印', '「『この温もりが、いつまでも残りますように』って意味だよ。これが、この贈り物に込めた一番の願いなんだ。」', 'Пусть тепло останется.']
+  ],
+  lead: '「……それから、もうひとつ。」',
+  coda: [
+    '「君がこの箱を開けるたびに、俺のことを思い出してくれたら……なんてね。」',
+    '「ふふっ。忘れられたくないっていう、俺のちょっとしたわがままも入ってるんだよ。」'
+  ]
+};
+function clearGiftMeaning() {
+  cancelGiftCoda?.();
+  cancelGiftCoda = null;
+  giftMeaningNode?.remove();
+  giftMeaningNode = null;
+}
+function showGiftMeaning(day) {
+  clearGiftMeaning();
+  if (currentEvent?.id !== 'christmas-countdown' || day.id !== '25') return;
+  const note = giftMeaningNode = element('section','countdown-gift-meaning');
+  note.setAttribute('lang','ja');
+  note.append(element('h4','gift-meaning-title',giftMeaning.title));
+  for (const [name, text, inscription] of giftMeaning.items) {
+    const part = element('section','gift-meaning-part');
+    part.append(element('h5','gift-meaning-name',name));
+    if (inscription) {
+      const ru = element('p','gift-inscription',inscription);
+      ru.lang = 'ru'; part.append(ru);
+    }
+    part.append(element('p','gift-meaning-text',text));
+    note.append(part);
+  }
+  const coda = element('div','gift-coda');
+  const lead = element('p','gift-coda-lead',giftMeaning.lead);
+  const lines = giftMeaning.coda.map(text => {
+    const p = element('p','gift-coda-line',text); p.hidden = true; return p;
+  });
+  coda.setAttribute('aria-live','polite');
+  coda.append(lead,...lines);
+  note.append(coda);
+  $('countdown-gift-reveal').append(note);
+
+  // A reading cue, not a timer starting at gift open. Wait until the lead, then
+  // the first new line, is in view, so the final two lines do not appear offscreen.
+  const scroll = $('countdown-scroll');
+  const anchors = [lead,lines[0]], delays = [1400,1600];
+  let step = 0, timer = null, stopped = false;
+  function clearTimer() { if (timer !== null) { clearTimeout(timer); timer = null; } }
+  function inView(node) {
+    if (document.hidden || !dialog.open || currentDay !== day || !node.isConnected) return false;
+    const r = node.getBoundingClientRect(), viewport = scroll.getBoundingClientRect();
+    const visible = Math.max(0, Math.min(r.bottom,viewport.bottom) - Math.max(r.top,viewport.top));
+    return r.height > 0 && visible >= Math.min(r.height,viewport.height) * .85;
+  }
+  function stop() {
+    stopped = true; clearTimer();
+    scroll.removeEventListener('scroll',check);
+    window.removeEventListener('resize',check);
+    document.removeEventListener('visibilitychange',check);
+  }
+  function check() {
+    if (stopped || step >= lines.length) return;
+    if (!inView(anchors[step])) { clearTimer(); return; }
+    if (timer !== null) return;
+    timer = setTimeout(() => {
+      timer = null;
+      if (stopped || !inView(anchors[step])) return;
+      const line = lines[step++];
+      line.hidden = false;
+      line.classList.add('coda-arrive');
+      if (step >= lines.length) stop(); else check();
+    },delays[step]);
+  }
+  cancelGiftCoda = stop;
+  scroll.addEventListener('scroll',check,{passive:true});
+  window.addEventListener('resize',check);
+  document.addEventListener('visibilitychange',check);
+  check();
+}
 function renderGift(animate = false) {
+  clearGiftMeaning();
   const day = currentDay, section = $('countdown-gift'), photo = $('countdown-gift-photo');
   section.hidden = !day?.giftPhoto;
   if (!day?.giftPhoto) { photo.hidden = true; photo.removeAttribute('src'); return; }
@@ -80,6 +167,7 @@ function renderGift(animate = false) {
   pending.onload = () => {
     if (request !== giftRequest || currentDay !== day) return;
     photo.src = day.giftPhoto; photo.hidden = false; $('countdown-gift-status').textContent = '';
+    showGiftMeaning(day);
   };
   pending.onerror = () => {
     if (request !== giftRequest || currentDay !== day) return;
@@ -95,7 +183,7 @@ function showReply() {
 }
 function renderCalendar() {
   if (!currentEvent) return;
-  stopPlayer(); giftRequest++; currentDay = null;
+  stopPlayer(); giftRequest++; clearGiftMeaning(); currentDay = null;
   $('countdown-list').hidden = false; $('countdown-story').hidden = true;
   $('countdown-title').textContent = currentEvent.title; $('countdown-subtitle').textContent = currentEvent.subtitle;
   $('countdown-year').textContent = `${currentYear}年 · ${currentEvent.days[0].month}/${currentEvent.days[0].day}–${currentEvent.days.at(-1).day}`;
@@ -120,7 +208,7 @@ function renderCalendar() {
 }
 function openDay(day) {
   if (!currentEvent || !isDayUnlocked(currentEvent,currentYear,day)) return;
-  stopPlayer(); giftRequest++; currentDay = day;
+  stopPlayer(); giftRequest++; clearGiftMeaning(); currentDay = day;
   const error = rememberDay(currentEvent,currentYear,day);
   showStorageError(error); announce();
   $('countdown-list').hidden = true; $('countdown-story').hidden = false;
@@ -155,7 +243,7 @@ function openEvent(event,year,archive = false) {
 }
 function closeEvent() {
   const key = currentEvent ? recordKey(currentEvent,currentYear) : '';
-  stopPlayer(); giftRequest++; currentDay = null; currentEvent = null;
+  stopPlayer(); giftRequest++; clearGiftMeaning(); currentDay = null; currentEvent = null;
   if (dialog.open) dialog.close();
   announce();
   const replacement = [...document.querySelectorAll('[data-echoes-record]')].find(el=>el.dataset.echoesRecord===key);

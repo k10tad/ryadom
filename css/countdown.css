@@ -87,3 +87,18 @@
 @keyframes giftBow{to{transform:translate(-50%,-38px) rotate(-12deg);opacity:0}}
 @keyframes giftBody{to{filter:brightness(1.35);opacity:.15}}
 @media(prefers-reduced-motion:reduce){.countdown-gift-open.is-unwrapping .gift-box i{animation:none}}
+
+
+/* Meaning of the Christmas gift — the same quiet wisteria and silver palette. */
+.countdown-gift-meaning{width:100%;min-width:0;max-width:500px;text-align:left;margin:10px auto 0;padding:4px clamp(4px,2vw,14px) 8px;color:#eee8f4;overflow-wrap:anywhere}
+.gift-meaning-title{text-align:center;font:400 18px/1.7 "Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.04em;color:#e8daf5;margin:10px 0 22px}
+.gift-meaning-part{padding:16px 0;border-top:1px solid #bcadd139}
+.gift-meaning-name{font-weight:500;font-size:14px;line-height:1.6;letter-spacing:.02em;color:#d8c9ec;margin:0 0 8px}
+.gift-meaning-text,.gift-coda p{font-size:15px;line-height:1.95;margin:0;color:#f0eaf4;white-space:pre-wrap}
+.gift-inscription{font:italic 16px/1.7 Georgia,serif;letter-spacing:.01em;color:#e0d3f0;margin:2px 0 10px}
+.gift-coda{margin-top:14px;padding:22px 0 6px;border-top:1px solid #bcadd151}
+.gift-coda .gift-coda-lead{color:#d6c8e8}
+.gift-coda .gift-coda-line{margin-top:20px}
+.gift-coda-line.coda-arrive{animation:giftCodaIn .7s ease-out both}
+@keyframes giftCodaIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.gift-coda-line.coda-arrive{animation:none}}

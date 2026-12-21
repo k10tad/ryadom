@@ -1,4 +1,4 @@
-const VERSION = 'ryadom-v1.11.8-countdown-exclusive-voice';
+const VERSION = 'ryadom-v1.11.9-gift-meaning';
 const APP_SHELL = [
   './',
   './index.html',
@@ -6,13 +6,13 @@ const APP_SHELL = [
   './css/cycle-tracker.css?v=1.6.0',
   './css/style-v050.css?v=1.11.1',
   './css/notebook.css?v=1.2.0',
-  './css/countdown.css?v=1.0.0',
+  './css/countdown.css?v=1.0.1',
   './css/splash.css?v=1.0.3',
   './manifest.webmanifest',
   './js/splash.js?v=1.0.0',
   './js/app.js?v=1.11.3',
-  './js/notebook.js?v=1.2.2',
-  './js/countdown.js?v=1.0.2',
+  './js/notebook.js?v=1.2.3',
+  './js/countdown.js?v=1.0.3',
   './js/countdown-data.js?v=1.0.1',
   './js/event-records.js?v=1.0.1',
   './js/config.js?v=1.9.6',
